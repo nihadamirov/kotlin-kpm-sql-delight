@@ -1,14 +1,10 @@
 package com.kotlin_kmp_sqldelight
 
-import web.navigator.navigator
+external val navigator: dynamic
 
-class JsPlatform: Platform {
-    private val userAgent = navigator.userAgent
-    private val browserList = listOf("Chrome", "Firefox", "Safari", "Edge")
-
-    override val name: String = userAgent.findAnyOf(browserList, ignoreCase = true)
-            ?.let { (startIndex) -> userAgent.substring(startIndex).substringBefore(" ") }
-            ?: "Unknown"
+class JsPlatform : Platform {
+    override val name: String =
+        navigator.userAgent as String
 }
 
 actual fun getPlatform(): Platform = JsPlatform()

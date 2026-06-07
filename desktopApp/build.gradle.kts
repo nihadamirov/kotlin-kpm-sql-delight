@@ -8,20 +8,19 @@ plugins {
 
 dependencies {
     implementation(projects.shared)
-
     implementation(compose.desktop.currentOs)
-    implementation(libs.kotlinx.coroutinesSwing)
-
-    implementation(libs.compose.uiToolingPreview)
+    implementation(compose.runtime)
+    implementation(compose.foundation)
+    implementation(compose.material3)
+    implementation(libs.koin.core)
 }
 
 compose.desktop {
     application {
-        mainClass = "com.kotlin_kmp_sqldelight.MainKt"
-
+        mainClass = "org.example.firstcmpapp.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "com.kotlin_kmp_sqldelight"
+            packageName = "org.example.firstcmpapp"
             packageVersion = "1.0.0"
         }
     }

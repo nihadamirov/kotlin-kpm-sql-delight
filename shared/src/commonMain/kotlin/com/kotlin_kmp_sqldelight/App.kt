@@ -1,47 +1,100 @@
 package com.kotlin_kmp_sqldelight
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
-
-import kotlinkmpsqldelight.shared.generated.resources.Res
-import kotlinkmpsqldelight.shared.generated.resources.compose_multiplatform
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 @Composable
-@Preview
-fun App() {
+fun App(
+    databaseDriverFactory: DatabaseDriverFactory,
+) {
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
+
+        val dbHelper = remember { DbHelper(databaseDriverFactory) }
+        val productsDao = remember { ProductsDaoImpl(dbHelper) }
+
+        val products = remember { mutableStateListOf<Product>() }
+        val scope = rememberCoroutineScope()
+
+        LaunchedEffect(Unit) {
+            products.clear()
+            products.addAll(productsDao.getAllProducts())
+        }
+
         Column(
             modifier = Modifier
+                .fillMaxSize()
                 .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .safeContentPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
+
+            Button(
+                onClick = {
+                    scope.launch {
+                        productsDao.insertProduct("test", 1.0)
+
+                        products.clear()
+                        products.addAll(productsDao.getAllProducts())
+                    }
+                }
+            ) {
+                Text("Insert product")
             }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(products, key = { it.id ?: 0 }) { product ->
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+
+                        Text("${product.name} - ${product.price}")
+
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    product.id?.let { id ->
+                                        productsDao.deleteProductById(id)
+                                    }
+
+                                    products.clear()
+                                    products.addAll(productsDao.getAllProducts())
+                                }
+                            }
+                        ) {
+                            Text("Delete")
+                        }
+                    }
                 }
             }
         }

@@ -1,0 +1,25 @@
+CREATE TABLE product (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    price REAL NOT NULL
+);
+
+
+selectAll:
+SELECT * FROM product;
+
+insertProduct:
+INSERT INTO product (name, price) VALUES (?, ?);
+
+updateProductById:
+UPDATE product SET name = ?, price = ? WHERE id = ?;
+
+
+selectProductById:
+SELECT * FROM product WHERE id = ?;
+
+searchProductsByName:
+SELECT * FROM product WHERE name LIKE '%' || ? || '%';
+
+deleteProductById:
+DELETE FROM product WHERE id = ?;
